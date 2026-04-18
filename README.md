@@ -6,13 +6,13 @@ This repository implements forward and inverse kinematics for a 6-DOF robotic ma
 
 ## 📌 Features
 
-- Forward kinematics using DH parameter chain
-- Geometric Jacobian computation
-- Inverse Kinematics via **Damped Least Squares (DLS)**
-- Joint limit handling
-- Spiral trajectory tracking
-- 3D simulation with visualization
-- Error analysis (position + orientation RMSE)
+* Forward kinematics using DH parameter chain
+* Geometric Jacobian computation
+* Inverse Kinematics via **Damped Least Squares (DLS)**
+* Joint limit handling
+* Spiral trajectory tracking
+* 3D simulation with visualization
+* Error analysis (position + orientation RMSE)
 
 ---
 
@@ -22,24 +22,26 @@ This repository implements forward and inverse kinematics for a 6-DOF robotic ma
 
 The forward kinematics is computed as:
 
-\[
-T_{0}^{6} = \prod_{i=1}^{n} T_i(\theta_i)
-\]
+```
+T₀⁶ = ∏ Tᵢ(θᵢ)
+```
 
-where each transformation is derived from DH parameters:
+Each transformation matrix:
 
-\[
-T_i =
-\begin{bmatrix}
-R_i & p_i \\
-0 & 1
-\end{bmatrix}
-\]
+```
+Tᵢ = [ Rᵢ  pᵢ
+       0   1  ]
+```
 
-The end-effector pose is extracted as:
+Where:
 
-- Position: \( x, y, z \)
-- Orientation: XYZ Euler angles
+* Rᵢ → Rotation matrix
+* pᵢ → Position vector
+
+The end-effector pose is represented as:
+
+* Position → (x, y, z)
+* Orientation → XYZ Euler angles
 
 ---
 
@@ -47,123 +49,179 @@ The end-effector pose is extracted as:
 
 ### Damped Least Squares (DLS)
 
-The inverse kinematics problem is solved iteratively using:
+The joint update rule:
 
-\[
-\Delta \theta = (J^T J + \lambda^2 I)^{-1} J^T e
-\]
+```
+Δθ = (Jᵀ J + λ² I)⁻¹ Jᵀ e
+```
 
 Where:
 
-- \( J \) → Jacobian matrix
-- \( e \) → task-space error
-- \( \lambda \) → damping factor
+* J → Jacobian matrix
+* e → task-space error
+* λ → damping factor
 
 ---
 
-### Error Formulation
+## 📐 Error Formulation
 
-The error vector combines:
+### Position Error
 
-#### Position error:
-\[
-e_p = x_{target} - x_{current}
-\]
+```
+eₚ = x_target − x_current
+```
 
-#### Orientation error:
-\[
-e_o = \frac{1}{2} \sum_{i=1}^{3} (R_c^i \times R_t^i)
-\]
+### Orientation Error
 
-Final weighted error:
+Computed using rotation matrices:
 
-\[
-e = 
-\begin{bmatrix}
-w_p e_p \\
-w_o e_o
-\end{bmatrix}
-\]
+```
+eₒ = 0.5 * (R_c₁ × R_t₁ + R_c₂ × R_t₂ + R_c₃ × R_t₃)
+```
+
+### Weighted Error
+
+```
+e = [ wₚ eₚ
+      wₒ eₒ ]
+```
+
+Where:
+
+* wₚ → position weight
+* wₒ → orientation weight
 
 ---
 
 ## 🧠 Why DLS?
 
-The standard pseudo-inverse:
+Standard pseudo-inverse method:
 
-\[
-\Delta \theta = J^+ e
-\]
+```
+Δθ = J⁺ e
+```
 
-fails near singularities.
+Issues:
+
+* Unstable near singularities
+* Large joint updates
 
 DLS improves stability by:
 
-- Regularizing \( J^T J \)
-- Avoiding large joint updates
-- Ensuring numerical robustness
+* Adding regularization term (λ²I)
+* Preventing large updates
+* Ensuring numerical robustness
 
 ---
 
 ## 📈 Convergence Behavior
 
-### Convergence depends on:
+Convergence depends on:
 
-- Initial guess
-- Damping factor \( \lambda \)
-- Jacobian conditioning
-- Target reachability
+* Initial guess
+* Damping factor (λ)
+* Jacobian conditioning
+* Target reachability
 
-### Observed behavior:
+Observed behavior:
 
-- Fast convergence in well-conditioned regions
-- Slower convergence near singularities
-- Stable tracking with small damping (\( \lambda \approx 0.01 \))
+* Fast convergence in well-conditioned regions
+* Slower convergence near singularities
+* Stable tracking with λ ≈ 0.01
 
 ---
 
 ## 🚫 Failure Modes
 
-- **Singularities** → mitigated by damping
-- **Joint limits** → enforced via clipping
-- **Unreachable targets** → leads to timeout
+* **Singularities** → mitigated by damping
+* **Joint limits** → enforced via clipping
+* **Unreachable targets** → leads to timeout
 
 ---
 
 ## 📊 Tracking Metrics
 
-The system computes:
+### Position RMSE
 
-- Position RMSE:
-\[
-RMSE = \sqrt{\frac{1}{N} \sum ||x_t - x||^2}
-\]
+```
+RMSE = sqrt( (1/N) * Σ ||x_target − x||² )
+```
 
-- Orientation error (angle-axis)
+### Orientation Error
+
+* Computed using rotation difference
+* Expressed in degrees (angle-axis representation)
 
 ---
 
-## 🌀 Trajectory
+## 🌀 Trajectory Generation
 
-A planar spiral trajectory is generated:
+A planar spiral trajectory is generated using:
 
-- Controlled by:
-  - number of turns
-  - radius
-  - optional Z variation
+* Number of turns
+* Maximum radius
+* Optional Z variation
+
+Used for:
+
+* Surface coverage
+* Cleaning / bandaging simulation
 
 ---
 
 ## ▶️ Usage
 
+Run the inverse kinematics simulation:
+
 ```bash
 python inverse_kinematics.py --show-simulation
 ```
 
-## Optional parameters:
+### Optional Parameters
+
 ```bash
 --ik-damping 0.01
 --ik-threshold 1e-6
 --ik-max-iterations 1000
 --save-video simulation.mp4
+--video-fps 20
+--video-size 640x360
 ```
+
+---
+
+## 📁 Repository Structure
+
+```
+ForwardInverseKinematicsTest/
+│
+├── inverse_kinematics.py        # Core IK + FK + simulation
+├── run_ik_then_plot.py          # Pipeline execution
+├── plot_spiral_tracking.py      # Visualization tools
+├── joint_angles_deg.csv         # Generated joint outputs
+├── spiral_tracking_report.csv   # Tracking error report
+├── simulation.mp4               # Simulation output
+```
+
+---
+
+## 🔬 Key Insight
+
+DLS behaves similarly to **Levenberg–Marquardt optimization**:
+
+* Small λ → faster convergence, less stable
+* Large λ → more stable, slower convergence
+
+Optimal tuning balances stability and speed.
+
+---
+
+## 🚀 Future Improvements
+
+* Null-space optimization
+* Redundancy resolution
+* Collision avoidance
+* Real-time control integration (e.g., Meca500)
+* Integration with trajectory planners
+
+---
