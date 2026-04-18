@@ -1,0 +1,57 @@
+# ========================
+# Python
+# ========================
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.so
+
+# Virtual environments
+venv/
+.env/
+
+# ========================
+# Data / Outputs
+# ========================
+*.csv
+*.log
+*.txt
+
+# Generated results
+joint_angles_deg.csv
+spiral_tracking_report.csv
+
+# Videos / animations
+*.mp4
+*.gif
+
+# Large data files
+*.npy
+*.npz
+
+# ========================
+# OS / Editor
+# ========================
+.DS_Store
+Thumbs.db
+
+# VSCode
+.vscode/
+
+# ========================
+# Build / Temp
+# ========================
+build/
+dist/
+
+# ========================
+# Jupyter
+# ========================
+.ipynb_checkpoints/
+
+# ========================
+# Misc
+# ========================
+*.swp
+*~
